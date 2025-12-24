@@ -11,6 +11,9 @@ query CartInput {
         __typename
         ... on ProductVariant {
           id
+            metafield(namespace: "custom", key: "eligible_for_discount") {
+            value
+          }
           product {
             id
             title
@@ -22,6 +25,9 @@ query CartInput {
       customer {
         id
         email
+           metafield(namespace: "custom", key: "eligible_for_discount") {
+          value
+        }
       }
     }
   }

@@ -19,15 +19,9 @@ function cartLinesDiscountsGenerateRun(input) {
   }
   const customer = input.cart.buyerIdentity?.customer;
   const customerId = customer?.id;
-  const eligibleCustomerIds = [
-    "gid://shopify/Customer/8874116055296",
-    "gid://shopify/Customer/9999999999999"
-  ];
-  const ELIGIBLE_PRODUCT_IDs = [
-    "gid://shopify/Product/9301196833024",
-    "gid://shopify/Product/9301196669184"
-  ];
-  if (!customerId || !eligibleCustomerIds.includes(customerId)) {
+  const eligibleMetafield = customer?.metafield;
+  const isEligibleCustomer = eligibleMetafield && eligibleMetafield.value === "true";
+  if (!customerId || !isEligibleCustomer) {
     return { operations: [] };
   }
   const hasOrderDiscountClass = input.discount.discountClasses.includes(
@@ -73,9 +67,12 @@ function cartLinesDiscountsGenerateRun(input) {
   if (hasProductDiscountClass) {
     const mer = maxCartLine.merchandise;
     const isProductVariant = mer.__typename === "ProductVariant";
-    const productId = isProductVariant && mer.product ? mer.product.id : null;
-    const isEligibleProduct = !!productId && ELIGIBLE_PRODUCT_IDs.includes(productId);
-    if (isEligibleProduct) {
+    let isEligibleVariant = false;
+    if (isProductVariant) {
+      const variantMetafield = mer.metafield;
+      isEligibleVariant = !!variantMetafield && variantMetafield.value === "true";
+    }
+    if (isEligibleVariant) {
       operations.push({
         productDiscountsAdd: {
           candidates: [
