@@ -1,54 +1,57 @@
-# Discount Extension - Metafields Version
+# Volume Discount
 
-This branch implements dynamic discount logic using **Shopify metafields** instead of static product and customer IDs.
+This branch implements a **volume discount** logic based on the quantity of products in the cart.
 
 ---
 
 ## Overview
 
-In the previous version (`main` branch), discounts were applied using **hardcoded IDs** for products and customers.  
-In this version, we use **Shopify metafields** to determine eligibility for discounts dynamically.  
+In this version, discounts are applied dynamically **based on the quantity of each product in the cart** 
 
-- Customer eligibility is stored as a boolean metafield.
-- Product eligibility is stored as a boolean metafield on each variant.
+- Discount percentage increases as the quantity of a product in the cart increases.
+- No hardcoded product or customer IDs are required.
 
 ---
 
 ## Steps Implemented
 
-### 1. Added Metafields
+### 1. Volume Discount Logic
 
-**For Customers:**
+- The cart input now includes a `quantity` field for each line item.
+- Discounts are calculated based on quantity thresholds.
 
-- Created a boolean metafield `eligible_for_discount` under namespace `custom`.
-- Example GraphQL query to fetch the metafield:
+Example logic:
 
-```graphql
-buyerIdentity {
-  customer {
-    id
-    email
-    metafield(namespace: "custom", key: "eligible_for_discount") {
-      value
-    }
+```ts
+input.cart.lines.forEach((line) => {
+  let discountPercentage = 0;
+
+  if (line.quantity >= 10) {
+    discountPercentage = 20;
+  } else if (line.quantity >= 5) {
+    discountPercentage = 10;
+  } else {
+    discountPercentage = 5;
   }
-}
+
+  operations.push({
+    productDiscountsAdd: {
+      candidates: [
+        {
+          message: `${discountPercentage}% volume discount applied`,
+          applyDiscount: {
+            value: { percentage: discountPercentage },
+          },
+          productId: line.merchandise.id,
+        },
+      ],
+    },
+  });
+});
 
 
-Product Variant metafield: eligible_for_discount under namespace custom.
-Example GraphQL query:
-merchandise {
-  __typename
-  ... on ProductVariant {
-    id
-    metafield(namespace: "custom", key: "eligible_for_discount") {
-      value
-    }
-    product {
-      id
-      title
-    }
-  }
-}
+Each product in the cart is checked individually.
 
-In the discount function, we fetch these metafields and apply the logic.
+Based on its quantity, the appropriate discount percentage is applied.
+
+Supports multiple products and varying quantities in the same cart.

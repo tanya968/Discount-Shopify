@@ -69,40 +69,51 @@ export function cartLinesDiscountsGenerateRun(
   }
 
   if (hasProductDiscountClass) {
-    const mer = maxCartLine.merchandise;
-    const isProductVariant = mer.__typename === 'ProductVariant';
-    let isEligibleVariant = false;
+    input.cart.lines.forEach((line) => {
+      const mer = line.merchandise;
+      const isProductVariant = mer.__typename === 'ProductVariant';
+      let isEligibleVariant = false;
 
-    if (isProductVariant) {
-      const variantMetafield = mer.metafield;
-      isEligibleVariant =
-        !!variantMetafield && variantMetafield.value === 'true';
-    }
-    
-    if (isEligibleVariant) {
-      operations.push({
-        productDiscountsAdd: {
-          candidates: [
-            {
-              message: '20% OFF PRODUCT',
-              targets: [
-                {
-                  cartLine: {
-                    id: maxCartLine.id,
+      if (isProductVariant) {
+        const variantMetafield = mer.metafield;
+        isEligibleVariant =
+          !!variantMetafield && variantMetafield.value === 'true';
+      }
+      if (isEligibleVariant) {
+        let discountPercentage = 0;
+        if (line.quantity >= 10) {
+          discountPercentage = 20;
+        } else if (line.quantity >= 5) {
+          discountPercentage = 10;
+        } else {
+          discountPercentage = 5;
+        }
+
+        operations.push({
+          productDiscountsAdd: {
+            candidates: [
+              {
+                message: `${discountPercentage}% OFF PRODUCT`,
+                targets: [
+                  {
+                    cartLine: {
+                      id: line.id,
+                    },
+                  },
+                ],
+                value: {
+                  percentage: {
+                    value: discountPercentage,
                   },
                 },
-              ],
-              value: {
-                percentage: {
-                  value: 20,
-                },
               },
-            },
-          ],
-          selectionStrategy: ProductDiscountSelectionStrategy.First,
-        },
-      });
-    }
+            ],
+            selectionStrategy: ProductDiscountSelectionStrategy.First,
+          },
+        });
+      }
+
+    });
   }
   return {
     operations,
