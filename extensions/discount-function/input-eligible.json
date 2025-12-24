@@ -1,0 +1,31 @@
+{
+  "cart": {
+    "lines": [
+      {
+        "id": "gid://shopify/CartLine/1",
+        "cost": {
+          "subtotalAmount": {
+            "amount": 50.0
+          }
+        }
+      },
+      {
+        "id": "gid://shopify/CartLine/2",
+        "cost": {
+          "subtotalAmount": {
+            "amount": 100.0
+          }
+        }
+      }
+    ],
+    "buyerIdentity": {
+      "customer": {
+        "id": "gid://shopify/Customer/9999999999999",
+        "email": "target@example.com"
+      }
+    }
+  },
+  "discount": {
+    "discountClasses": ["ORDER", "PRODUCT"]
+  }
+}

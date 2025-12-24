@@ -1,0 +1,18 @@
+# Dependencies
+node_modules/
+
+# Shopify
+.shopify/
+
+# Environment
+.env
+.env.*
+
+# Discount function build output
+target/
+*.wasm
+
+# OS / Editor
+.DS_Store
+.vscode/
+.idea/
