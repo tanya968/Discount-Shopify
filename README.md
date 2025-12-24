@@ -1,57 +1,92 @@
-# Volume Discount
+Proactive Nudge – Theme App Extension
 
-This branch implements a **volume discount** logic based on the quantity of products in the cart.
+This branch contains a Theme App Extension that displays a proactive nudge message on the storefront to encourage customers to add more items to their cart (for example: “Add 3 more items to get 10% off”).
 
----
+The extension is configurable from the Shopify Theme Editor and does not require any manual theme code changes.
 
-## Overview
+Overview
 
-In this version, discounts are applied dynamically **based on the quantity of each product in the cart** 
+The implementation includes:
 
-- Discount percentage increases as the quantity of a product in the cart increases.
-- No hardcoded product or customer IDs are required.
+A Theme App Extension
 
----
+Custom CSS and JavaScript files for styling and behavior
 
-## Steps Implemented
+A Liquid block to render the proactive nudge
 
-### 1. Volume Discount Logic
+Easy enable/disable through the Theme Editor
 
-- The cart input now includes a `quantity` field for each line item.
-- Discounts are calculated based on quantity thresholds.
+The goal is to increase cart value by guiding customers with a clear, real-time nudge.
 
-Example logic:
+Implementation Details
+1. Theme App Extension
 
-```ts
-input.cart.lines.forEach((line) => {
-  let discountPercentage = 0;
+Created using Shopify CLI
 
-  if (line.quantity >= 10) {
-    discountPercentage = 20;
-  } else if (line.quantity >= 5) {
-    discountPercentage = 10;
-  } else {
-    discountPercentage = 5;
-  }
+Allows merchants to manage the feature directly from the Theme Editor
 
-  operations.push({
-    productDiscountsAdd: {
-      candidates: [
-        {
-          message: `${discountPercentage}% volume discount applied`,
-          applyDiscount: {
-            value: { percentage: discountPercentage },
-          },
-          productId: line.merchandise.id,
-        },
-      ],
-    },
-  });
-});
+Safe for all themes (no direct theme file edits)
 
+2. Assets (CSS & JavaScript)
 
-Each product in the cart is checked individually.
+The following assets are added inside the extension:
 
-Based on its quantity, the appropriate discount percentage is applied.
+CSS file
 
-Supports multiple products and varying quantities in the same cart.
+Styles the proactive nudge (layout, spacing, colors)
+
+JavaScript file
+
+Handles dynamic logic such as:
+
+Reading cart quantity
+
+Showing or hiding the nudge
+
+Updating the message dynamically
+
+3. Block (Liquid File)
+
+A Liquid file is created inside the blocks directory
+
+Responsibilities:
+
+Loads the CSS and JS assets
+
+Defines the HTML structure of the proactive nudge
+
+Exposes block settings to the Theme Editor (if required)
+
+4. Adding the Block to the Store Theme
+
+Steps to enable the extension:
+
+Go to Online Store → Themes
+
+Click Customize
+
+Navigate to the desired page (Product / Cart / Collection)
+
+Click Add block
+
+Select the app block from the Theme App Extension
+
+Save the theme
+
+Once added, the proactive nudge is visible on the storefront.
+
+Result
+
+Proactive nudge is displayed on the storefront
+
+Encourages customers to add more items to the cart
+
+Fully controlled via the Theme Editor
+
+No hardcoded values or theme modifications required
+
+Notes
+
+This extension works independently of discount logic
+
+Can be easily extended to connect with volume discounts or Shopify Functions in future

@@ -1,0 +1,32 @@
+{% schema %}
+{
+  "name": "Volume discount nudge",
+  "target": "section",
+  "settings": [
+  {
+  "type": "header",
+  "content": "Add X more to get Y% off in the cart"
+}
+  ]
+}
+{% endschema %}
+
+{%- comment -%}
+Include CSS and JS as assets — app blocks cannot contain {% stylesheet %} or {% javascript %}
+{%- endcomment -%}
+
+<link rel="stylesheet" href="{{ 'volume-nudge.css' | asset_url }}">
+<script src="{{ 'volume-nudge.js' | asset_url }}" defer></script>
+
+
+{% if cart != blank and cart.item_count > 0 %}
+  {% for item in cart.items %}
+    <div
+      class="volume-nudge-line"
+      data-volume-nudge-line
+      data-quantity="{{ item.quantity }}"
+    ></div>
+  {% endfor %}
+{% else %}
+  {# no items in cart → no nudges #}
+{% endif %}
